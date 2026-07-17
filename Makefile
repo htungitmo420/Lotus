@@ -1,7 +1,7 @@
 exec = lotus.exe
 sources = $(wildcard src/*.c)
 objects = $(sources:.c=.o)
-flags = -g -Wall
+flags = -g -Wall -Isrc/include
 
 ifeq ($(OS),Windows_NT)
     exec = lotus.exe

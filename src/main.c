@@ -2,14 +2,17 @@
 #include <lexer.h>
 #include <parser.h>
 #include <visitor.h>
+#include <io.h>
 
 int main(int argc, char *argv[])
 {
+    if (argc < 2)
+    {
+        print_help();
+    }
+
     lexer_T *lexer = init_lexer(
-        "var name1 = \"lotus\";\n"
-        "var name2 = \"tipo\";\n"
-        "print(name1);\n"
-        "print(name2);");
+        get_file_contents(argv[1]));
 
     parser_T *parser = init_parser(lexer);
     AST_T *root = parser_parse(parser);

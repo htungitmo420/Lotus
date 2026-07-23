@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdio.h>
 
 lexer_T *init_lexer(char *contents)
 {
@@ -24,7 +25,7 @@ void lexer_advance(lexer_T *lexer)
 
 void lexer_skip_whitespace(lexer_T *lexer)
 {
-    while (lexer->c == ' ' || lexer->c == 10)
+    while (isspace(lexer->c))
     {
         lexer_advance(lexer);
     }
@@ -33,7 +34,7 @@ token_T *lexer_get_next_token(lexer_T *lexer)
 {
     while (lexer->c != '\0' && lexer->index < strlen(lexer->contents))
     {
-        if (lexer->c == ' ' || lexer->c == 10)
+        if (isspace(lexer->c))
         {
             lexer_skip_whitespace(lexer);
         }
@@ -69,6 +70,10 @@ token_T *lexer_get_next_token(lexer_T *lexer)
         case ',':
             return lexer_advance_with_token(lexer, init_token(TOKEN_COMMA, lexer_get_current_char_as_string(lexer)));
             break;
+
+        default:
+            printf("Unexpected character `%c`\n", lexer->c);
+            exit(1);
         }
     }
 

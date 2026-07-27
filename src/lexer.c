@@ -4,6 +4,11 @@
 #include <ctype.h>
 #include <stdio.h>
 
+static int lexer_is_id_char(char c)
+{
+    return isalnum(c) || c == '_';
+}
+
 lexer_T *init_lexer(char *contents)
 {
     lexer_T *lexer = calloc(1, sizeof(struct LEXER_STRUCT));
@@ -39,7 +44,7 @@ token_T *lexer_get_next_token(lexer_T *lexer)
             lexer_skip_whitespace(lexer);
         }
 
-        if (isalnum(lexer->c))
+        if (lexer_is_id_char(lexer->c))
         {
             return lexer_collect_id(lexer);
         }
@@ -69,6 +74,14 @@ token_T *lexer_get_next_token(lexer_T *lexer)
 
         case ',':
             return lexer_advance_with_token(lexer, init_token(TOKEN_COMMA, lexer_get_current_char_as_string(lexer)));
+            break;
+
+        case '{':
+            return lexer_advance_with_token(lexer, init_token(TOKEN_LBRACE, lexer_get_current_char_as_string(lexer)));
+            break;
+
+        case '}':
+            return lexer_advance_with_token(lexer, init_token(TOKEN_RBRACE, lexer_get_current_char_as_string(lexer)));
             break;
 
         default:
@@ -105,7 +118,7 @@ token_T *lexer_collect_id(lexer_T *lexer)
     char *value = calloc(1, sizeof(char));
     value[0] = '\0';
 
-    while (isalnum(lexer->c))
+    while (lexer_is_id_char(lexer->c))
     {
         char *s = lexer_get_current_char_as_string(lexer);
         value = realloc(value, (strlen(value) + strlen(s) + 1) * sizeof(char));

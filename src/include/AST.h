@@ -7,6 +7,7 @@ typedef struct AST_STRUCT
     enum
     {
         AST_VARIABLE_DEFINITION,
+        AST_FUNCTION_DEFINITION,
         AST_VARIABLE,
         AST_FUNCTION_CALL,
         AST_STRING,
@@ -14,9 +15,15 @@ typedef struct AST_STRUCT
         AST_NOOP
     } type;
 
-    // AST_VARIABLE_DEFINITON
+    struct SCOPE_STRUCT *scope;
+
+    // AST_VARIABLE_DEFINITION
     char *variable_definition_variable_name;
     struct AST_STRUCT *variable_definition_value;
+
+    // AST_FUNCITON_DEFINITION
+    struct AST_STRUCT *function_definition_body;
+    char *function_definition_name;
 
     // AST_VARIABLE
     char *variable_name;

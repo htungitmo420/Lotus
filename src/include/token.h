@@ -12,7 +12,9 @@ typedef struct TOKEN_STRUCT
         TOKEN_LPAREN,
         TOKEN_RPAREN,
         TOKEN_COMMA,
-        TOKEN_EOF
+        TOKEN_EOF,
+        TOKEN_RBRACE,
+        TOKEN_LBRACE
     } type;
 
     char *value;

@@ -4,8 +4,6 @@
 
 typedef struct VISITOR_STRUCT
 {
-    AST_T **variable_definition;
-    size_t variable_definition_size;
 } visitor_T;
 
 visitor_T *init_visitor();

@@ -1,0 +1,7 @@
+function doSomething(x, y)
+{
+    print(x);
+    print(y)
+};
+
+doSomething("lotus", "lotus2");

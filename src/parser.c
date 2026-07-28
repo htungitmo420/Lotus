@@ -48,7 +48,7 @@ AST_T *parser_parse_statements(parser_T *parser, scope_T *scope)
 {
     AST_T *compound = init_ast(AST_COMPOUND);
     compound->scope = scope;
-    compound->compound_value = calloc(1, sizeof(struct AST_STRUCT));
+    compound->compound_value = calloc(1, sizeof(struct AST_STRUCT *));
 
     AST_T *ast_statement = parser_parse_statement(parser, scope);
     ast_statement->scope = scope;
@@ -59,10 +59,11 @@ AST_T *parser_parse_statements(parser_T *parser, scope_T *scope)
     {
         parser_eat(parser, TOKEN_SEMI);
 
-        if (parser->current_token->type == TOKEN_EOF)
+        if (parser->current_token->type == TOKEN_EOF || parser->current_token->type == TOKEN_RBRACE)
             break;
 
         AST_T *ast_statement = parser_parse_statement(parser, scope);
+        ast_statement->scope = scope;
 
         if (ast_statement)
         {
@@ -105,11 +106,14 @@ AST_T *parser_parse_function_call(parser_T *parser, scope_T *scope)
     function_call->function_call_name = parser->prev_token->value;
     parser_eat(parser, TOKEN_LPAREN);
 
-    function_call->function_call_arguments = calloc(1, sizeof(struct AST_STRUCT));
+    if (parser->current_token->type != TOKEN_RPAREN)
+    {
+        function_call->function_call_arguments = calloc(1, sizeof(struct AST_STRUCT *));
 
-    AST_T *ast_expr = parser_parse_expr(parser, scope);
-    function_call->function_call_arguments[0] = ast_expr;
-    function_call->function_call_arguments_size += 1;
+        AST_T *ast_expr = parser_parse_expr(parser, scope);
+        function_call->function_call_arguments[0] = ast_expr;
+        function_call->function_call_arguments_size += 1;
+    }
 
     while (parser->current_token->type == TOKEN_COMMA)
     {
@@ -202,8 +206,26 @@ AST_T *parser_parse_function_definition(parser_T *parser, scope_T *scope)
     strcpy(ast->function_definition_name, function_name);
 
     parser_eat(parser, TOKEN_ID); // function <name>
+
     parser_eat(parser, TOKEN_LPAREN);
+    if (parser->current_token->type != TOKEN_RPAREN)
+    {
+        ast->function_definition_args = calloc(1, sizeof(struct AST_STRUCT *));
+        AST_T *arg = parser_parse_variable(parser, scope);
+        ast->function_definition_args_size += 1;
+        ast->function_definition_args[ast->function_definition_args_size - 1] = arg;
+    }
+
+    while (parser->current_token->type == TOKEN_COMMA)
+    {
+        parser_eat(parser, TOKEN_COMMA);
+        ast->function_definition_args_size += 1;
+        ast->function_definition_args = realloc(ast->function_definition_args, ast->function_definition_args_size * sizeof(struct AST_STRUCT *));
+        AST_T *arg = parser_parse_variable(parser, scope);
+        ast->function_definition_args[ast->function_definition_args_size - 1] = arg;
+    }
     parser_eat(parser, TOKEN_RPAREN);
+
     parser_eat(parser, TOKEN_LBRACE);
 
     ast->function_definition_body = parser_parse_statements(parser, scope);

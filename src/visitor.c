@@ -27,8 +27,6 @@ static AST_T *builtin_function_print(visitor_T *visitor, AST_T **args, int args_
 visitor_T *init_visitor()
 {
     visitor_T *visitor = calloc(1, sizeof(struct VISITOR_STRUCT));
-    visitor->variable_definition = (void *)0;
-    visitor->variable_definition_size = 0;
 
     return visitor;
 }
@@ -67,33 +65,17 @@ AST_T *visitor_visit(visitor_T *visitor, AST_T *node)
 
 AST_T *visitor_visit_variable_definition(visitor_T *visitor, AST_T *node)
 {
-
-    if (visitor->variable_definition == (void *)0)
-    {
-        visitor->variable_definition = calloc(1, sizeof(struct AST_STRUCT *));
-        visitor->variable_definition[0] = node;
-        visitor->variable_definition_size += 1;
-    }
-    else
-    {
-        visitor->variable_definition_size += 1;
-        visitor->variable_definition = realloc(visitor->variable_definition, visitor->variable_definition_size * sizeof(struct AST_STRUCT *));
-        visitor->variable_definition[visitor->variable_definition_size - 1] = node;
-    }
-
+    scope_add_variable_definition(node->scope, node);
     return node;
 }
 
 AST_T *visitor_visit_variable(visitor_T *visitor, AST_T *node)
 {
-    for (int i = 0; i < visitor->variable_definition_size; i++)
-    {
-        AST_T *var_def = visitor->variable_definition[i];
+    AST_T *vdef = scope_get_variable_definition(node->scope, node->variable_name);
 
-        if (strcmp(var_def->variable_definition_variable_name, node->variable_name) == 0)
-        {
-            return visitor_visit(visitor, var_def->variable_definition_value);
-        }
+    if (vdef != (void *)0)
+    {
+        return visitor_visit(visitor, vdef->variable_definition_value);
     }
 
     printf("Undefined variable `%s`\n", node->variable_name);
@@ -118,6 +100,26 @@ AST_T *visitor_visit_function_call(visitor_T *visitor, AST_T *node)
 
     if (fdef != (void *)0)
     {
+        if (node->function_call_arguments_size != fdef->function_definition_args_size)
+        {
+            printf("Function `%s` expected %zu arguments, got %zu\n",
+                   node->function_call_name,
+                   fdef->function_definition_args_size,
+                   node->function_call_arguments_size);
+            exit(1);
+        }
+
+        for (int i = 0; i < node->function_call_arguments_size; i++)
+        {
+            AST_T *function_arg = fdef->function_definition_args[i];
+            AST_T *call_arg_value = visitor_visit(visitor, node->function_call_arguments[i]);
+            AST_T *arg_definition = init_ast(AST_VARIABLE_DEFINITION);
+            arg_definition->variable_definition_variable_name = function_arg->variable_name;
+            arg_definition->variable_definition_value = call_arg_value;
+            arg_definition->scope = fdef->function_definition_body->scope;
+            scope_add_variable_definition(arg_definition->scope, arg_definition);
+        }
+
         return visitor_visit(visitor, fdef->function_definition_body);
     }
 
